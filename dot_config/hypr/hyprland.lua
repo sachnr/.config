@@ -20,7 +20,7 @@ hl.monitor({
 })
 
 hl.monitor({
-	output = "DP-3",
+	output = "DP-2",
 	mode = "2560x1440@180",
 	position = "0x0",
 	scale = "1.0",
@@ -86,6 +86,7 @@ hl.config({
 	-- which forces a mode re-program and makes the monitor flash its input OSD.
 	render = {
 		cm_auto_hdr = 0,
+		direct_scanout = 1,
 	},
 	cursor = {
 		no_warps = true,
@@ -239,7 +240,7 @@ hl.gesture({
 local mainMod = "SUPER"
 
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("/home/sachnr/.local/bin/strata"))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("luciole"))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind("ALT + SPACE", hl.dsp.exec_cmd(ipc .. " panel-toggle launcher"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(ipc .. " panel-toggle clipboard"))
@@ -381,8 +382,19 @@ hl.window_rule({
 hl.window_rule({
 	name = "cs2-on-acer",
 	match = { class = "^(cs2)$" },
-	monitor = "DP-3",
+	monitor = "DP-2",
+	no_blur = true,
+	no_anim = true,
+	border_size = 0,
+	no_shadow = true,
 })
+
+-- GameMode tracks the PID until exit. Avoid toggling it off on window recreation.
+hl.on("window.open", function(win)
+	if win.class == "cs2" and win.pid > 0 then
+		hl.exec_cmd(("gamemoded -s%d | grep -q 'and .* registered' || gamemoded -r%d"):format(win.pid, win.pid))
+	end
+end)
 
 hl.window_rule({
 	name = "float file chooser",
@@ -471,15 +483,11 @@ hl.layer_rule({
 	blur_popups = true,
 })
 
--- Main monitor: workspaces 1-5
-hl.workspace_rule({ workspace = "1", monitor = "DP-3", default = true })
-hl.workspace_rule({ workspace = "2", monitor = "DP-3" })
-hl.workspace_rule({ workspace = "3", monitor = "DP-3" })
-hl.workspace_rule({ workspace = "4", monitor = "DP-3" })
-hl.workspace_rule({ workspace = "5", monitor = "DP-3" })
-hl.workspace_rule({ workspace = "6", monitor = "DP-3" })
-hl.workspace_rule({ workspace = "7", monitor = "DP-3" })
-hl.workspace_rule({ workspace = "8", monitor = "DP-3" })
+-- Main monitor: workspaces 1-8
+hl.workspace_rule({ workspace = "1", monitor = "DP-2", default = true })
+for i = 2, 8 do
+	hl.workspace_rule({ workspace = tostring(i), monitor = "DP-2" })
+end
 hl.workspace_rule({ workspace = "9", monitor = "HDMI-A-1", default = true })
 
 local noctalia = require("noctalia")
